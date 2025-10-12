@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../services/project_service.dart';
+
 const List<String> _emojiList = [
   '😀', '😁', '😂', '😉', '😊', '😇', '🙂', '🙃', '😍', '😘',
   '😜', '🤪', '🤩', '😎', '🤓', '😴', '🙈', '🙉', '🙊', '💪',
@@ -19,6 +21,7 @@ class _EmojiPickerDialogState extends State<EmojiPickerDialog> {
   String left = '🙈';
   String right = '💪';
   bool selectingLeft = true;
+  final _projectService = ProjectService();
 
   @override
   void initState() {
@@ -29,15 +32,18 @@ class _EmojiPickerDialogState extends State<EmojiPickerDialog> {
   Future<void> _load() async {
     final prefs = await SharedPreferences.getInstance();
     setState(() {
-      left = prefs.getString('emoji_left') ?? left;
-      right = prefs.getString('emoji_right') ?? right;
+      left =
+          prefs.getString(_projectService.getProjectKey('emoji_left')) ?? left;
+      right =
+          prefs.getString(_projectService.getProjectKey('emoji_right')) ??
+          right;
     });
   }
 
   Future<void> _save() async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('emoji_left', left);
-    await prefs.setString('emoji_right', right);
+    await prefs.setString(_projectService.getProjectKey('emoji_left'), left);
+    await prefs.setString(_projectService.getProjectKey('emoji_right'), right);
   }
 
   @override
@@ -51,22 +57,61 @@ class _EmojiPickerDialogState extends State<EmojiPickerDialog> {
           children: [
             Row(
               children: [
-                ChoiceChip(
-                  label: Text(
-                    'Button 1: $left',
-                    style: const TextStyle(fontSize: 20),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.only(right: 8.0),
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        shape: const CircleBorder(),
+                        padding: const EdgeInsets.all(20),
+                        backgroundColor: selectingLeft
+                            ? Theme.of(context).colorScheme.primary
+                            : Theme.of(context).colorScheme.primaryContainer,
+                        side: selectingLeft
+                            ? BorderSide(
+                                color: Theme.of(context).colorScheme.primary,
+                                width: 3,
+                              )
+                            : null,
+                      ),
+                      onPressed: () => setState(() => selectingLeft = true),
+                      child: Text(
+                        left,
+                        style: TextStyle(
+                          fontSize: 28,
+                          color: selectingLeft ? Colors.white : null,
+                        ),
+                      ),
+                    ),
                   ),
-                  selected: selectingLeft,
-                  onSelected: (_) => setState(() => selectingLeft = true),
                 ),
-                const SizedBox(width: 8),
-                ChoiceChip(
-                  label: Text(
-                    'Button 2: $right',
-                    style: const TextStyle(fontSize: 20),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 8.0),
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        shape: const CircleBorder(),
+                        padding: const EdgeInsets.all(20),
+                        backgroundColor: !selectingLeft
+                            ? Theme.of(context).colorScheme.primary
+                            : Theme.of(context).colorScheme.primaryContainer,
+                        side: !selectingLeft
+                            ? BorderSide(
+                                color: Theme.of(context).colorScheme.primary,
+                                width: 3,
+                              )
+                            : null,
+                      ),
+                      onPressed: () => setState(() => selectingLeft = false),
+                      child: Text(
+                        right,
+                        style: TextStyle(
+                          fontSize: 28,
+                          color: !selectingLeft ? Colors.white : null,
+                        ),
+                      ),
+                    ),
                   ),
-                  selected: !selectingLeft,
-                  onSelected: (_) => setState(() => selectingLeft = false),
                 ),
               ],
             ),

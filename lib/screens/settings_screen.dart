@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../services/export_service.dart';
 import '../widgets/emoji_picker_dialog.dart';
 import 'info_screen.dart';
+import 'main_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -12,7 +13,20 @@ class SettingsScreen extends StatelessWidget {
     final exporter = ExportService();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Einstellungen')),
+      appBar: AppBar(
+        title: const Text('Einstellungen'),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () {
+            // Always return to Main Screen regardless of where settings was accessed from
+            Navigator.pushAndRemoveUntil(
+              context,
+              MaterialPageRoute(builder: (context) => const MainScreen()),
+              (route) => false, // Remove all previous routes
+            );
+          },
+        ),
+      ),
       body: ListView(
         children: [
           ListTile(
