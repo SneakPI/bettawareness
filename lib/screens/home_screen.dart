@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../services/db_service.dart';
 import '../services/project_service.dart';
+import '../utils/color_debug.dart'; // DEBUG: Import für Farbcodes
 import '../widgets/edit_entries_floating_button.dart';
 import '../widgets/project_selection_dialog.dart';
 import '../widgets/screen_toggle_button.dart';
@@ -116,6 +117,14 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
         actions: [
+          // DEBUG: Color Debug Button
+          IconButton(
+            icon: const Icon(Icons.palette),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const ColorDebugWidget()),
+            ),
+          ),
           IconButton(
             icon: const Icon(Icons.settings),
             onPressed: _openSettings,

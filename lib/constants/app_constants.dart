@@ -5,7 +5,7 @@ class AppConstants {
 
   // App information
   static const String appName = 'Bettawareness';
-  static const String appVersion = '1.1.1';
+  static const String appVersion = '1.1.2';
 
   // UI Constants
   static const double defaultPadding = 16.0;
