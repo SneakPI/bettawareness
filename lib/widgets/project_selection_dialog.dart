@@ -33,15 +33,19 @@ class _ProjectSelectionDialogState extends State<ProjectSelectionDialog> {
         setState(() {
           _projects = List.from(_projectService.projects);
         });
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Projekt "$result" erstellt')));
+        if (mounted) {
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text('Projekt "$result" erstellt')));
+        }
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Projektname bereits vorhanden oder ungültig'),
-          ),
-        );
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Projektname bereits vorhanden oder ungültig'),
+            ),
+          );
+        }
       }
     }
   }
@@ -65,15 +69,21 @@ class _ProjectSelectionDialogState extends State<ProjectSelectionDialog> {
               _projects = List.from(_projectService.projects);
               _currentProject = _projectService.currentProject;
             });
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text('Projekt in "${result.name}" umbenannt')),
-            );
+            if (mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text('Projekt in "${result.name}" umbenannt'),
+                ),
+              );
+            }
           } else {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Name bereits vorhanden oder ungültig'),
-              ),
-            );
+            if (mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('Name bereits vorhanden oder ungültig'),
+                ),
+              );
+            }
           }
           break;
         case ProjectAction.delete:
@@ -108,9 +118,11 @@ class _ProjectSelectionDialogState extends State<ProjectSelectionDialog> {
                 _projects = List.from(_projectService.projects);
                 _currentProject = _projectService.currentProject;
               });
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('Projekt "$projectName" gelöscht')),
-              );
+              if (mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text('Projekt "$projectName" gelöscht')),
+                );
+              }
             }
           }
           break;
@@ -123,7 +135,9 @@ class _ProjectSelectionDialogState extends State<ProjectSelectionDialog> {
 
   Future<void> _selectProject(String projectName) async {
     await _projectService.selectProject(projectName);
-    Navigator.pop(context, projectName);
+    if (mounted) {
+      Navigator.pop(context, projectName);
+    }
   }
 
   @override

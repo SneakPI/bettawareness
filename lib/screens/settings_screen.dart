@@ -47,9 +47,11 @@ class SettingsScreen extends StatelessWidget {
               );
               if (result != null) {
                 // nothing else needed; emoji stored by picker
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Emojis aktualisiert')),
-                );
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Emojis aktualisiert')),
+                  );
+                }
               }
             },
           ),

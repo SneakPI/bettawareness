@@ -68,12 +68,14 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _onPressed(int button) async {
     await db.insertClick(button);
     final label = (button == 1) ? 'Button 1' : 'Button 2';
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('$label geklickt'),
-        duration: const Duration(milliseconds: 600),
-      ),
-    );
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('$label geklickt'),
+          duration: const Duration(milliseconds: 600),
+        ),
+      );
+    }
   }
 
   void _openSettings() async {

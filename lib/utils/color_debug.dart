@@ -20,8 +20,6 @@ class ColorDebugWidget extends StatelessWidget {
           _ColorTile('On Primary Container', colorScheme.onPrimaryContainer),
           _ColorTile('Surface', colorScheme.surface),
           _ColorTile('On Surface', colorScheme.onSurface),
-          _ColorTile('Background', colorScheme.background),
-          _ColorTile('On Background', colorScheme.onBackground),
           _ColorTile('Error', colorScheme.error),
           _ColorTile('On Error', colorScheme.onError),
           _ColorTile('Outline', colorScheme.outline),
@@ -39,7 +37,7 @@ class _ColorTile extends StatelessWidget {
   const _ColorTile(this.name, this.color);
 
   String get hexCode =>
-      '#${color.value.toRadixString(16).substring(2).toUpperCase()}';
+      '#${color.toARGB32().toRadixString(16).substring(2).toUpperCase()}';
 
   @override
   Widget build(BuildContext context) {

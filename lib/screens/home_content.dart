@@ -60,7 +60,7 @@ class _HomeContentState extends State<HomeContent> {
       maximumSize: const Size(200, 200),
       shape: const CircleBorder(),
       elevation: 8,
-      shadowColor: Colors.black.withOpacity(0.3),
+      shadowColor: Colors.black.withValues(alpha: 0.3),
       backgroundColor: button1Color,
       foregroundColor: Theme.of(context).colorScheme.onPrimary,
     );
@@ -70,7 +70,7 @@ class _HomeContentState extends State<HomeContent> {
       maximumSize: const Size(200, 200),
       shape: const CircleBorder(),
       elevation: 8,
-      shadowColor: Colors.black.withOpacity(0.3),
+      shadowColor: Colors.black.withValues(alpha: 0.3),
       backgroundColor: button2Color,
       foregroundColor: Theme.of(context).colorScheme.onError,
     );

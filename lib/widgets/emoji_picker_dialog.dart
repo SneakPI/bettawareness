@@ -155,7 +155,9 @@ class _EmojiPickerDialogState extends State<EmojiPickerDialog> {
         ElevatedButton(
           onPressed: () async {
             await _save();
-            Navigator.of(context).pop({'left': left, 'right': right});
+            if (mounted) {
+              Navigator.of(context).pop({'left': left, 'right': right});
+            }
           },
           child: const Text('Speichern'),
         ),

@@ -15,7 +15,7 @@ class ChartContent extends StatefulWidget {
 
 class _ChartContentState extends State<ChartContent> {
   List<Map<String, dynamic>> _rawData = [];
-  Map<String, Map<int, int>> _aggregatedData = {};
+  final Map<String, Map<int, int>> _aggregatedData = {};
   List<String> _sortedPeriods = [];
   TimeFrame _timeFrame = TimeFrame.days;
   String _leftEmoji = '🙈';
@@ -194,11 +194,11 @@ class _ChartContentState extends State<ChartContent> {
                         horizontalInterval: 1,
                         verticalInterval: 1,
                         getDrawingHorizontalLine: (value) => FlLine(
-                          color: Colors.grey.withOpacity(0.3),
+                          color: Colors.grey.withValues(alpha: 0.3),
                           strokeWidth: 1,
                         ),
                         getDrawingVerticalLine: (value) => FlLine(
-                          color: Colors.grey.withOpacity(0.3),
+                          color: Colors.grey.withValues(alpha: 0.3),
                           strokeWidth: 1,
                         ),
                       ),
@@ -255,7 +255,7 @@ class _ChartContentState extends State<ChartContent> {
                       borderData: FlBorderData(
                         show: true,
                         border: Border.all(
-                          color: Colors.grey.withOpacity(0.3),
+                          color: Colors.grey.withValues(alpha: 0.3),
                           width: 1,
                         ),
                       ),
@@ -269,7 +269,7 @@ class _ChartContentState extends State<ChartContent> {
                           dotData: const FlDotData(show: true),
                           belowBarData: BarAreaData(
                             show: true,
-                            color: button1Color.withOpacity(0.1),
+                            color: button1Color.withValues(alpha: 0.1),
                           ),
                         ),
                         LineChartBarData(
@@ -281,7 +281,7 @@ class _ChartContentState extends State<ChartContent> {
                           dotData: const FlDotData(show: true),
                           belowBarData: BarAreaData(
                             show: true,
-                            color: button2Color.withOpacity(0.1),
+                            color: button2Color.withValues(alpha: 0.1),
                           ),
                         ),
                       ],

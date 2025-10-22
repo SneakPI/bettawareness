@@ -102,7 +102,7 @@ class TimeFramePicker extends StatelessWidget {
                     onChanged(timeFrame);
                   },
                 );
-              }).toList(),
+              }),
               const SizedBox(height: 16),
             ],
           ),

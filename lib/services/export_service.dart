@@ -66,9 +66,11 @@ class ExportService {
           XFile(file.path),
         ], text: 'Bettawareness Export - ${_getFormatName(format)}');
 
-        context.showSuccessSnackBar(
-          '${rows.length} Einträge erfolgreich exportiert',
-        );
+        if (context.mounted) {
+          context.showSuccessSnackBar(
+            '${rows.length} Einträge erfolgreich exportiert',
+          );
+        }
       }
     } catch (e) {
       if (context.mounted) {

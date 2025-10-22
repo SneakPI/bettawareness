@@ -17,7 +17,7 @@ class ChartScreen extends StatefulWidget {
 
 class _ChartScreenState extends State<ChartScreen> {
   List<Map<String, dynamic>> _rawData = [];
-  Map<String, Map<int, int>> _aggregatedData =
+  final Map<String, Map<int, int>> _aggregatedData =
       {}; // period -> {button -> count}
   List<String> _sortedPeriods = [];
   TimeFrame _timeFrame = TimeFrame.days;
@@ -225,11 +225,11 @@ class _ChartScreenState extends State<ChartScreen> {
                           horizontalInterval: 1,
                           verticalInterval: 1,
                           getDrawingHorizontalLine: (value) => FlLine(
-                            color: Colors.grey.withOpacity(0.3),
+                            color: Colors.grey.withValues(alpha: 0.3),
                             strokeWidth: 1,
                           ),
                           getDrawingVerticalLine: (value) => FlLine(
-                            color: Colors.grey.withOpacity(0.3),
+                            color: Colors.grey.withValues(alpha: 0.3),
                             strokeWidth: 1,
                           ),
                         ),
@@ -294,7 +294,7 @@ class _ChartScreenState extends State<ChartScreen> {
                         borderData: FlBorderData(
                           show: true,
                           border: Border.all(
-                            color: Colors.grey.withOpacity(0.5),
+                            color: Colors.grey.withValues(alpha: 0.5),
                             width: 1,
                           ),
                         ),
@@ -318,7 +318,7 @@ class _ChartScreenState extends State<ChartScreen> {
                             ),
                             belowBarData: BarAreaData(
                               show: true,
-                              color: Colors.blue.withOpacity(0.1),
+                              color: Colors.blue.withValues(alpha: 0.1),
                             ),
                           ),
                           LineChartBarData(
@@ -340,7 +340,7 @@ class _ChartScreenState extends State<ChartScreen> {
                             ),
                             belowBarData: BarAreaData(
                               show: true,
-                              color: Colors.red.withOpacity(0.1),
+                              color: Colors.red.withValues(alpha: 0.1),
                             ),
                           ),
                         ],
@@ -349,7 +349,6 @@ class _ChartScreenState extends State<ChartScreen> {
                           touchTooltipData: LineTouchTooltipData(
                             getTooltipColor: (touchedSpot) =>
                                 Colors.blueGrey.shade800,
-                            tooltipRoundedRadius: 8,
                             tooltipPadding: const EdgeInsets.all(12),
                             getTooltipItems: (touchedSpots) {
                               if (touchedSpots.isEmpty) return [];
