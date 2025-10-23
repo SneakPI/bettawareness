@@ -1,3 +1,4 @@
+import 'package:bettawareness/constants/app_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
@@ -24,7 +25,7 @@ class _InfoScreenState extends State<InfoScreen> {
         version = info.version;
       });
     } catch (_) {
-      setState(() => version = '0.0.0');
+      setState(() => version = AppConstants.appVersion);
     }
   }
 

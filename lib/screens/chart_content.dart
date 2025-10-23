@@ -1,6 +1,5 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../services/db_service.dart';
 import '../services/project_service.dart';
@@ -18,25 +17,14 @@ class _ChartContentState extends State<ChartContent> {
   final Map<String, Map<int, int>> _aggregatedData = {};
   List<String> _sortedPeriods = [];
   TimeFrame _timeFrame = TimeFrame.days;
-  String _leftEmoji = '🙈';
-  String _rightEmoji = '💪';
+  bool _showPercentage =
+      false; // NEW: Toggle zwischen absoluten und Prozent-Werten
   final _projectService = ProjectService();
 
   @override
   void initState() {
     super.initState();
-    _loadEmojis();
     _loadData();
-  }
-
-  Future<void> _loadEmojis() async {
-    final prefs = await SharedPreferences.getInstance();
-    setState(() {
-      _leftEmoji =
-          prefs.getString(_projectService.getProjectKey('emoji_left')) ?? '🙈';
-      _rightEmoji =
-          prefs.getString(_projectService.getProjectKey('emoji_right')) ?? '💪';
-    });
   }
 
   Future<void> _loadData() async {
@@ -85,8 +73,29 @@ class _ChartContentState extends State<ChartContent> {
   List<FlSpot> _getDataPoints(int button) {
     final spots = <FlSpot>[];
     for (int i = 0; i < _sortedPeriods.length; i++) {
-      final count = _aggregatedData[_sortedPeriods[i]]![button] ?? 0;
-      spots.add(FlSpot(i.toDouble(), count.toDouble()));
+      final period = _sortedPeriods[i];
+      final clickCount = _aggregatedData[period]![button] ?? 0;
+
+      double yValue;
+      if (_showPercentage) {
+        // Berechne Prozent relativ zum Maximum in dieser Periode
+        final button1Count = _aggregatedData[period]![1] ?? 0;
+        final button2Count = _aggregatedData[period]![2] ?? 0;
+        final maxCount = [
+          button1Count,
+          button2Count,
+        ].reduce((a, b) => a > b ? a : b);
+
+        if (maxCount == 0) {
+          yValue = 0.0;
+        } else {
+          yValue = (clickCount / maxCount) * 100.0;
+        }
+      } else {
+        yValue = clickCount.toDouble();
+      }
+
+      spots.add(FlSpot(i.toDouble(), yValue));
     }
     return spots;
   }
@@ -135,9 +144,9 @@ class _ChartContentState extends State<ChartContent> {
 
   @override
   Widget build(BuildContext context) {
-    // Theme-basierte Farben
-    final button1Color = Theme.of(context).colorScheme.primary;
-    final button2Color = Theme.of(context).colorScheme.error;
+    // Benutzerdefinierte Farben
+    final button1Color = _projectService.leftColor;
+    final button2Color = _projectService.rightColor;
 
     return Column(
       children: [
@@ -147,9 +156,9 @@ class _ChartContentState extends State<ChartContent> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              _buildLegendItem(_leftEmoji, button1Color),
-              const SizedBox(width: 32),
-              _buildLegendItem(_rightEmoji, button2Color),
+              _buildLegendItem(_projectService.leftEmoji, button1Color),
+              const SizedBox(width: 20),
+              _buildLegendItem(_projectService.rightEmoji, button2Color),
             ],
           ),
         ),
@@ -187,12 +196,17 @@ class _ChartContentState extends State<ChartContent> {
                   child: LineChart(
                     LineChartData(
                       minY: 0,
+                      maxY: _showPercentage
+                          ? 100
+                          : null, // 0-100% für Prozent-Modus
                       gridData: FlGridData(
                         show: true,
                         drawVerticalLine: true,
                         drawHorizontalLine: true,
                         horizontalInterval: 1,
-                        verticalInterval: 1,
+                        verticalInterval: _showPercentage
+                            ? 25
+                            : 1, // 25% Intervalle für Prozent-Modus
                         getDrawingHorizontalLine: (value) => FlLine(
                           color: Colors.grey.withValues(alpha: 0.3),
                           strokeWidth: 1,
@@ -230,12 +244,15 @@ class _ChartContentState extends State<ChartContent> {
                           sideTitles: SideTitles(
                             showTitles: true,
                             reservedSize: 50,
-                            interval: 1,
+                            interval: _showPercentage ? 25 : 1,
                             getTitlesWidget: (value, meta) {
+                              final text = _showPercentage
+                                  ? '${value.toInt()}%'
+                                  : value.toInt().toString();
                               return Padding(
                                 padding: const EdgeInsets.only(right: 8),
                                 child: Text(
-                                  value.toInt().toString(),
+                                  text,
                                   style: const TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w500,
@@ -292,10 +309,13 @@ class _ChartContentState extends State<ChartContent> {
                             return touchedBarSpots.map((barSpot) {
                               final flSpot = barSpot;
                               final emoji = barSpot.barIndex == 0
-                                  ? _leftEmoji
-                                  : _rightEmoji;
+                                  ? _projectService.leftEmoji
+                                  : _projectService.rightEmoji;
+                              final value = _showPercentage
+                                  ? '${flSpot.y.toStringAsFixed(1)}%'
+                                  : '${flSpot.y.toInt()}';
                               return LineTooltipItem(
-                                '$emoji: ${flSpot.y.toInt()}',
+                                '$emoji: $value',
                                 TextStyle(
                                   color: barSpot.bar.color,
                                   fontWeight: FontWeight.bold,
@@ -320,15 +340,61 @@ class _ChartContentState extends State<ChartContent> {
                 ),
               ),
 
-        // Time Frame Picker
-        TimeFramePicker(
-          selectedTimeFrame: _timeFrame,
-          onChanged: (TimeFrame newTimeFrame) {
-            setState(() {
-              _timeFrame = newTimeFrame;
-              _processData();
-            });
-          },
+        // Time Frame Picker mit Toggle Button - zentriert
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 6),
+          child: Row(
+            children: [
+              // Dezenter Toggle Button links - feste Breite
+              SizedBox(
+                width: 50, // Feste Breite für beide Modi
+                child: GestureDetector(
+                  onTap: () {
+                    setState(() {
+                      _showPercentage = !_showPercentage;
+                    });
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(20),
+                      color: Theme.of(context).colorScheme.surfaceContainer,
+                    ),
+                    child: Center(
+                      child: Text(
+                        _showPercentage ? '%' : '123',
+                        style: TextStyle(
+                          fontSize: _showPercentage ? 16 : 14,
+                          fontWeight: FontWeight.w500,
+                          color: Theme.of(context).colorScheme.onSurface,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 21),
+              // TimeFramePicker - zentriert
+              Expanded(
+                child: Center(
+                  child: TimeFramePicker(
+                    selectedTimeFrame: _timeFrame,
+                    onChanged: (TimeFrame newTimeFrame) {
+                      setState(() {
+                        _timeFrame = newTimeFrame;
+                        _processData();
+                      });
+                    },
+                  ),
+                ),
+              ),
+              // Spacing rechts für Symmetrie - gleiche Breite wie Toggle-Button
+              const SizedBox(width: 71), // 50 (Toggle) + 16 (Spacing) = 66
+            ],
+          ),
         ),
 
         const SizedBox(height: 16),

@@ -41,18 +41,15 @@ class SettingsScreen extends StatelessWidget {
             subtitle: const Text('Wähle Emoji für Button 1 & 2'),
             onTap: () async {
               // open emoji picker for Button 1
-              final result = await showDialog<Map<String, String>>(
+              final result = await showDialog<bool>(
                 context: context,
                 builder: (ctx) => const EmojiPickerDialog(),
               );
-              if (result != null) {
-                // nothing else needed; emoji stored by picker
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Emojis aktualisiert')),
-                  );
-                }
+              if (result == true && context.mounted) {
+                // Bei Speichern: Zurück zum Homescreen
+                Navigator.of(context).pop();
               }
+              // Bei Abbrechen oder Back-Button: Nichts tun (bleib in Settings)
             },
           ),
           ListTile(

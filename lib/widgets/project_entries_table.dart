@@ -30,12 +30,34 @@ class _ProjectEntriesTableState extends State<ProjectEntriesTable> {
     _loadEntries();
   }
 
+  /// Sortiert Einträge nach Datum und Zeit in absteigender Reihenfolge (neueste zuerst)
+  List<Map<String, dynamic>> _sortEntriesDescending(
+    List<Map<String, dynamic>> entries,
+  ) {
+    // Erstelle eine Kopie der Liste, da die ursprüngliche read-only sein könnte
+    final sortableEntries = List<Map<String, dynamic>>.from(entries);
+    sortableEntries.sort((a, b) {
+      final dateA = a['date'] as String;
+      final timeA = a['time'] as String;
+      final dateB = b['date'] as String;
+      final timeB = b['time'] as String;
+
+      // Kombiniere Datum und Zeit für Vergleich
+      final dateTimeA = DateTime.parse('$dateA $timeA');
+      final dateTimeB = DateTime.parse('$dateB $timeB');
+
+      // Absteigend sortieren (neueste zuerst)
+      return dateTimeB.compareTo(dateTimeA);
+    });
+    return sortableEntries;
+  }
+
   Future<void> _loadEntries() async {
     try {
       final entries = await DatabaseService.instance.getLogs();
       if (mounted) {
         setState(() {
-          _entries = entries;
+          _entries = _sortEntriesDescending(entries);
           _loading = false;
         });
       }

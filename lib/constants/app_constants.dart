@@ -1,3 +1,5 @@
+import 'package:flutter/material.dart';
+
 /// Application-wide constants for Bettawareness app
 class AppConstants {
   // Prevent instantiation
@@ -5,7 +7,19 @@ class AppConstants {
 
   // App information
   static const String appName = 'Bettawareness';
-  static const String appVersion = '1.1.1';
+  static const String appVersion = '1.2.0';
+
+  // Theme constants
+  static const Color themeSeedColor = Colors.teal; // Teal
+  static ColorScheme themeColors = ColorScheme.fromSeed(
+    seedColor: themeSeedColor,
+  );
+
+  // Default project settings
+  static const String defaultLeftEmoji = '🙈';
+  static const String defaultRightEmoji = '💪';
+  static Color defaultLeftColor = themeColors.primary;
+  static Color defaultRightColor = themeColors.error;
 
   // UI Constants
   static const double defaultPadding = 16.0;
@@ -29,7 +43,6 @@ class AppConstants {
   static const double chartAspectRatio = 1.5;
 
   // Database constants
-  static const String defaultProjectName = 'Bettawareness';
   static const int maxProjectNameLength = 50;
 
   // Export file formats

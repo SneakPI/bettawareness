@@ -1,3 +1,4 @@
+import 'package:bettawareness/constants/app_constants.dart';
 import 'package:flutter/material.dart';
 
 import '../services/project_service.dart';
@@ -270,7 +271,7 @@ class _ProjectNameDialogState extends State<ProjectNameDialog> {
           ),
           child: const Text('Abbrechen'),
         ),
-        if (widget.isEditing && _originalName != 'Bettawareness')
+        if (widget.isEditing && _originalName != AppConstants.appName)
           ElevatedButton(
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.red,

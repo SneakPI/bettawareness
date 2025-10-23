@@ -62,9 +62,10 @@ class ExportService {
         context.pop(); // Close loading dialog
 
         // Share the file
+        final projectName = ProjectService().currentProject;
         await Share.shareXFiles([
           XFile(file.path),
-        ], text: 'Bettawareness Export - ${_getFormatName(format)}');
+        ], text: '$projectName Export - ${_getFormatName(format)}');
 
         if (context.mounted) {
           context.showSuccessSnackBar(

@@ -1,9 +1,16 @@
+import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../constants/app_constants.dart';
 
 class ProjectService {
   static const String _currentProjectKey = 'current_project';
   static const String _projectsKey = 'saved_projects';
-  static const String _defaultProjectName = 'Bettawareness';
+  static const String _defaultProjectName = AppConstants.appName;
+  static const String _defaultLeftEmoji = AppConstants.defaultLeftEmoji;
+  static const String _defaultRightEmoji = AppConstants.defaultRightEmoji;
+  static Color _defaultLeftColor = AppConstants.defaultLeftColor;
+  static Color _defaultRightColor = AppConstants.defaultRightColor;
 
   static final ProjectService _instance = ProjectService._internal();
   factory ProjectService() => _instance;
@@ -12,8 +19,20 @@ class ProjectService {
   String _currentProject = _defaultProjectName;
   List<String> _projects = [_defaultProjectName];
 
+  // Project-specific settings
+  String _leftEmoji = _defaultLeftEmoji;
+  String _rightEmoji = _defaultRightEmoji;
+  Color _leftColor = _defaultLeftColor;
+  Color _rightColor = _defaultRightColor;
+
   String get currentProject => _currentProject;
   List<String> get projects => List.unmodifiable(_projects);
+
+  // Getters for project-specific settings
+  String get leftEmoji => _leftEmoji;
+  String get rightEmoji => _rightEmoji;
+  Color get leftColor => _leftColor;
+  Color get rightColor => _rightColor;
 
   Future<void> init() async {
     final prefs = await SharedPreferences.getInstance();
@@ -33,12 +52,16 @@ class ProjectService {
       _currentProject = _defaultProjectName;
       await _saveCurrentProject();
     }
+
+    // Load project-specific settings
+    await _loadProjectSettings();
   }
 
   Future<void> selectProject(String projectName) async {
     if (_projects.contains(projectName)) {
       _currentProject = projectName;
       await _saveCurrentProject();
+      await _loadProjectSettings(); // Load settings for new project
     }
   }
 
@@ -103,5 +126,69 @@ class ProjectService {
   // Get project-specific preferences key
   String getProjectKey(String baseKey) {
     return '${_currentProject}_$baseKey';
+  }
+
+  // Load project-specific settings
+  Future<void> _loadProjectSettings() async {
+    final prefs = await SharedPreferences.getInstance();
+    _leftEmoji =
+        prefs.getString(getProjectKey('emoji_left')) ?? _defaultLeftEmoji;
+    _rightEmoji =
+        prefs.getString(getProjectKey('emoji_right')) ?? _defaultRightEmoji;
+
+    final leftColorValue = prefs.getInt(getProjectKey('color_left'));
+    final rightColorValue = prefs.getInt(getProjectKey('color_right'));
+
+    _leftColor = leftColorValue != null
+        ? Color(leftColorValue)
+        : _defaultLeftColor;
+    _rightColor = rightColorValue != null
+        ? Color(rightColorValue)
+        : _defaultRightColor;
+  }
+
+  // Save project-specific settings
+  Future<void> saveProjectSettings({
+    String? leftEmoji,
+    String? rightEmoji,
+    Color? leftColor,
+    Color? rightColor,
+  }) async {
+    final prefs = await SharedPreferences.getInstance();
+
+    if (leftEmoji != null) {
+      _leftEmoji = leftEmoji;
+      await prefs.setString(getProjectKey('emoji_left'), leftEmoji);
+    }
+
+    if (rightEmoji != null) {
+      _rightEmoji = rightEmoji;
+      await prefs.setString(getProjectKey('emoji_right'), rightEmoji);
+    }
+
+    if (leftColor != null) {
+      _leftColor = leftColor;
+      await prefs.setInt(getProjectKey('color_left'), leftColor.toARGB32());
+    }
+
+    if (rightColor != null) {
+      _rightColor = rightColor;
+      await prefs.setInt(getProjectKey('color_right'), rightColor.toARGB32());
+    }
+  }
+
+  // Reset project settings to defaults
+  Future<void> resetProjectSettingsToDefaults() async {
+    _leftEmoji = _defaultLeftEmoji;
+    _rightEmoji = _defaultRightEmoji;
+    _leftColor = _defaultLeftColor;
+    _rightColor = _defaultRightColor;
+
+    await saveProjectSettings(
+      leftEmoji: _leftEmoji,
+      rightEmoji: _rightEmoji,
+      leftColor: _leftColor,
+      rightColor: _rightColor,
+    );
   }
 }
