@@ -1,16 +1,7 @@
 # bettawareness
 
-A new Flutter project to track habits by counting how often you succeeded.
+This project aims to help users by simply tracking whether they managed to avoid falling back into old patterns or if they became a victim of their habits again. The mere act of tracking creates **bett**er **awareness**, and the subsequent analysis (second screen) shows them how they are sustainably moving closer to their new alternative aka desired behavior.
 
 ## Getting Started
 
-This project is a starting point for a Flutter application.
-
-A few resources to get you started if this is your first Flutter project:
-
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Feel free to contribute ideas for future features :)
