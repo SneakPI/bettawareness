@@ -9,8 +9,8 @@ class ProjectService {
   static const String _defaultProjectName = AppConstants.appName;
   static const String _defaultLeftEmoji = AppConstants.defaultLeftEmoji;
   static const String _defaultRightEmoji = AppConstants.defaultRightEmoji;
-  static Color _defaultLeftColor = AppConstants.defaultLeftColor;
-  static Color _defaultRightColor = AppConstants.defaultRightColor;
+  static final Color _defaultLeftColor = AppConstants.defaultLeftColor;
+  static final Color _defaultRightColor = AppConstants.defaultRightColor;
 
   static final ProjectService _instance = ProjectService._internal();
   factory ProjectService() => _instance;
@@ -24,6 +24,8 @@ class ProjectService {
   String _rightEmoji = _defaultRightEmoji;
   Color _leftColor = _defaultLeftColor;
   Color _rightColor = _defaultRightColor;
+  bool _showPercentageChart = true;
+
 
   String get currentProject => _currentProject;
   List<String> get projects => List.unmodifiable(_projects);
@@ -33,6 +35,7 @@ class ProjectService {
   String get rightEmoji => _rightEmoji;
   Color get leftColor => _leftColor;
   Color get rightColor => _rightColor;
+  bool get showPercentageChart => _showPercentageChart;
 
   Future<void> init() async {
     final prefs = await SharedPreferences.getInstance();
@@ -145,6 +148,9 @@ class ProjectService {
     _rightColor = rightColorValue != null
         ? Color(rightColorValue)
         : _defaultRightColor;
+    
+    _showPercentageChart = 
+        prefs.getBool(getProjectKey('show_percentage_chart')) ?? true;
   }
 
   // Save project-specific settings
@@ -153,6 +159,7 @@ class ProjectService {
     String? rightEmoji,
     Color? leftColor,
     Color? rightColor,
+    bool? showPercentageChart,
   }) async {
     final prefs = await SharedPreferences.getInstance();
 
@@ -175,6 +182,11 @@ class ProjectService {
       _rightColor = rightColor;
       await prefs.setInt(getProjectKey('color_right'), rightColor.toARGB32());
     }
+
+    if (showPercentageChart != null) {
+      _showPercentageChart = showPercentageChart;
+      await prefs.setBool(getProjectKey('show_percentage_chart'), showPercentageChart);
+    }
   }
 
   // Reset project settings to defaults
@@ -183,12 +195,24 @@ class ProjectService {
     _rightEmoji = _defaultRightEmoji;
     _leftColor = _defaultLeftColor;
     _rightColor = _defaultRightColor;
+    _showPercentageChart = true;
 
     await saveProjectSettings(
       leftEmoji: _leftEmoji,
       rightEmoji: _rightEmoji,
       leftColor: _leftColor,
       rightColor: _rightColor,
+      showPercentageChart: _showPercentageChart,
     );
+  }
+
+  // Toggle percentage chart visibility
+  Future<void> togglePercentageChart() async {
+    await saveProjectSettings(showPercentageChart: !_showPercentageChart);
+  }
+
+  // Set percentage chart visibility
+  Future<void> setShowPercentageChart(bool show) async {
+    await saveProjectSettings(showPercentageChart: show);
   }
 }

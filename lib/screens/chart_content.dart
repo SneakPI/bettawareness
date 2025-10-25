@@ -17,8 +17,6 @@ class _ChartContentState extends State<ChartContent> {
   final Map<String, Map<int, int>> _aggregatedData = {};
   List<String> _sortedPeriods = [];
   TimeFrame _timeFrame = TimeFrame.days;
-  bool _showPercentage =
-      false; // NEW: Toggle zwischen absoluten und Prozent-Werten
   final _projectService = ProjectService();
 
   @override
@@ -77,19 +75,16 @@ class _ChartContentState extends State<ChartContent> {
       final clickCount = _aggregatedData[period]![button] ?? 0;
 
       double yValue;
-      if (_showPercentage) {
-        // Berechne Prozent relativ zum Maximum in dieser Periode
+      if (_projectService.showPercentageChart) {
+        // Berechne Prozent relativ zur Summe beider Buttons in dieser Periode
         final button1Count = _aggregatedData[period]![1] ?? 0;
         final button2Count = _aggregatedData[period]![2] ?? 0;
-        final maxCount = [
-          button1Count,
-          button2Count,
-        ].reduce((a, b) => a > b ? a : b);
+        final totalCount = button1Count + button2Count;
 
-        if (maxCount == 0) {
+        if (totalCount == 0) {
           yValue = 0.0;
         } else {
-          yValue = (clickCount / maxCount) * 100.0;
+          yValue = (clickCount / totalCount) * 100.0;
         }
       } else {
         yValue = clickCount.toDouble();
@@ -196,7 +191,7 @@ class _ChartContentState extends State<ChartContent> {
                   child: LineChart(
                     LineChartData(
                       minY: 0,
-                      maxY: _showPercentage
+                      maxY: _projectService.showPercentageChart
                           ? 100
                           : null, // 0-100% für Prozent-Modus
                       gridData: FlGridData(
@@ -204,7 +199,7 @@ class _ChartContentState extends State<ChartContent> {
                         drawVerticalLine: true,
                         drawHorizontalLine: true,
                         horizontalInterval: 1,
-                        verticalInterval: _showPercentage
+                        verticalInterval: _projectService.showPercentageChart
                             ? 25
                             : 1, // 25% Intervalle für Prozent-Modus
                         getDrawingHorizontalLine: (value) => FlLine(
@@ -244,9 +239,11 @@ class _ChartContentState extends State<ChartContent> {
                           sideTitles: SideTitles(
                             showTitles: true,
                             reservedSize: 50,
-                            interval: _showPercentage ? 25 : 1,
+                            interval: _projectService.showPercentageChart
+                                ? 25
+                                : 1,
                             getTitlesWidget: (value, meta) {
-                              final text = _showPercentage
+                              final text = _projectService.showPercentageChart
                                   ? '${value.toInt()}%'
                                   : value.toInt().toString();
                               return Padding(
@@ -311,7 +308,7 @@ class _ChartContentState extends State<ChartContent> {
                               final emoji = barSpot.barIndex == 0
                                   ? _projectService.leftEmoji
                                   : _projectService.rightEmoji;
-                              final value = _showPercentage
+                              final value = _projectService.showPercentageChart
                                   ? '${flSpot.y.toStringAsFixed(1)}%'
                                   : '${flSpot.y.toInt()}';
                               return LineTooltipItem(
@@ -349,9 +346,10 @@ class _ChartContentState extends State<ChartContent> {
               SizedBox(
                 width: 50, // Feste Breite für beide Modi
                 child: GestureDetector(
-                  onTap: () {
+                  onTap: () async {
+                    await _projectService.togglePercentageChart();
                     setState(() {
-                      _showPercentage = !_showPercentage;
+                      // Trigger UI update after toggling
                     });
                   },
                   child: Container(
@@ -365,9 +363,11 @@ class _ChartContentState extends State<ChartContent> {
                     ),
                     child: Center(
                       child: Text(
-                        _showPercentage ? '%' : '123',
+                        _projectService.showPercentageChart ? '%' : '123',
                         style: TextStyle(
-                          fontSize: _showPercentage ? 16 : 14,
+                          fontSize: _projectService.showPercentageChart
+                              ? 16
+                              : 14,
                           fontWeight: FontWeight.w500,
                           color: Theme.of(context).colorScheme.onSurface,
                         ),
