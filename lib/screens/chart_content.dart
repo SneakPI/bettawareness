@@ -22,7 +22,6 @@ class _ChartContentState extends State<ChartContent>
 
   // Pagination state
   int _currentPage = 0;
-  final Map<int, List<String>> _pageCache = {}; // Cache für Zeitfenster
   bool _isLoading = false;
   bool _canNavigateBack = false;
   bool _canNavigateForward = false;
