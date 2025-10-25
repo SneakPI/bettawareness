@@ -7,7 +7,7 @@ class AppConstants {
 
   // App information
   static const String appName = 'Bettawareness';
-  static const String appVersion = '1.2.0';
+  static const String appVersion = '1.2.1';
 
   // Theme constants
   static const Color themeSeedColor = Colors.teal; // Teal

@@ -81,14 +81,9 @@ class ExportService {
     }
   }
 
-  /// Get data from database with fallback
+  /// Get data from database
   Future<List<Map<String, dynamic>>> _getExportData() async {
-    try {
-      return await DatabaseService.instance.getLogs();
-    } catch (e) {
-      // Fallback to old method
-      return await DatabaseService.instance.getAllClicks();
-    }
+    return await DatabaseService.instance.getLogs();
   }
 
   /// Create export file based on format

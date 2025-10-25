@@ -37,7 +37,7 @@ class _ColorTile extends StatelessWidget {
   const _ColorTile(this.name, this.color);
 
   String get hexCode =>
-      '#${color.toARGB32().toRadixString(16).substring(2).toUpperCase()}';
+      '#${color.value.toRadixString(16).substring(2).toUpperCase()}';
 
   @override
   Widget build(BuildContext context) {

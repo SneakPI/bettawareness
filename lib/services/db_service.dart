@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
@@ -25,6 +27,10 @@ class DatabaseService {
 
   Database? _db;
   final _projectService = ProjectService();
+
+  // Stream Controller für Datenbankänderungen
+  final _dataChangeController = StreamController<void>.broadcast();
+  Stream<void> get dataChanges => _dataChangeController.stream;
 
   Future<void> init() async {
     if (_db != null) return;
@@ -77,16 +83,6 @@ class DatabaseService {
       'button': button,
     };
     return await db.insert('logs', data);
-  }
-
-  Future<List<Map<String, dynamic>>> getAllClicks() async {
-    final db = _db!;
-    return await db.query(
-      'logs',
-      where: 'project = ?',
-      whereArgs: [_projectService.currentProject],
-      orderBy: 'id ASC',
-    );
   }
 
   Future<List<Map<String, dynamic>>> getClicksForProject(

@@ -47,10 +47,8 @@ class _EmojiPickerDialogState extends State<EmojiPickerDialog> {
     );
   }
 
-  Future<void> _showColorPicker(bool isLeftButton) async {
-    Color dialogPickerColor = isLeftButton
-        ? _projectService.leftColor
-        : _projectService.rightColor;
+  Future<void> _showColorPicker(Color currentColor) async {
+    Color dialogPickerColor = currentColor;
 
     final Color? pickedColor = await showDialog<Color>(
       context: context,
@@ -111,7 +109,7 @@ class _EmojiPickerDialogState extends State<EmojiPickerDialog> {
     );
 
     if (pickedColor != null) {
-      if (isLeftButton) {
+      if (currentColor == _projectService.leftColor) {
         await _projectService.saveProjectSettings(leftColor: pickedColor);
       } else {
         await _projectService.saveProjectSettings(rightColor: pickedColor);
@@ -152,8 +150,6 @@ class _EmojiPickerDialogState extends State<EmojiPickerDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     return AlertDialog(
       title: const Text('Emojis und Farben anpassen'),
       content: SingleChildScrollView(
@@ -223,20 +219,16 @@ class _EmojiPickerDialogState extends State<EmojiPickerDialog> {
                 // Button 1 Einstellungen
                 Expanded(
                   child: _buildButtonSetting(
-                    label: 'Button 1',
                     controller: _leftEmojiController,
                     color: _projectService.leftColor,
-                    isLeft: true,
                   ),
                 ),
                 const SizedBox(width: 32),
                 // Button 2 Einstellungen
                 Expanded(
                   child: _buildButtonSetting(
-                    label: 'Button 2',
                     controller: _rightEmojiController,
                     color: _projectService.rightColor,
-                    isLeft: true,
                   ),
                 ),
               ],
@@ -246,7 +238,7 @@ class _EmojiPickerDialogState extends State<EmojiPickerDialog> {
             TextButton(
               onPressed: _resetToDefaults,
               style: TextButton.styleFrom(
-                foregroundColor: theme.colorScheme.primary,
+                foregroundColor: Theme.of(context).colorScheme.primary,
               ),
               child: const Text('Standardkonfiguration laden'),
             ),
@@ -272,21 +264,12 @@ class _EmojiPickerDialogState extends State<EmojiPickerDialog> {
   }
 
   Widget _buildButtonSetting({
-    required String label,
     required TextEditingController controller,
     required Color color,
-    required bool isLeft,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Zentrierter Label
-        //Center(
-        //  child: Text(
-        //    label,
-        //    style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-        //  ),
-        //),
         const SizedBox(height: 8),
         // Farbpicker und Emoji Eingabefeld (getauscht)
         Row(
@@ -294,7 +277,7 @@ class _EmojiPickerDialogState extends State<EmojiPickerDialog> {
           children: [
             // Farbpicker zuerst
             GestureDetector(
-              onTap: () => _showColorPicker(isLeft),
+              onTap: () => _showColorPicker(color),
               child: Container(
                 width: 50,
                 height: 40,

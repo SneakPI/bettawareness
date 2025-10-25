@@ -26,7 +26,6 @@ class ProjectService {
   Color _rightColor = _defaultRightColor;
   bool _showPercentageChart = true;
 
-
   String get currentProject => _currentProject;
   List<String> get projects => List.unmodifiable(_projects);
 
@@ -148,8 +147,8 @@ class ProjectService {
     _rightColor = rightColorValue != null
         ? Color(rightColorValue)
         : _defaultRightColor;
-    
-    _showPercentageChart = 
+
+    _showPercentageChart =
         prefs.getBool(getProjectKey('show_percentage_chart')) ?? true;
   }
 
@@ -175,17 +174,20 @@ class ProjectService {
 
     if (leftColor != null) {
       _leftColor = leftColor;
-      await prefs.setInt(getProjectKey('color_left'), leftColor.toARGB32());
+      await prefs.setInt(getProjectKey('color_left'), leftColor.value);
     }
 
     if (rightColor != null) {
       _rightColor = rightColor;
-      await prefs.setInt(getProjectKey('color_right'), rightColor.toARGB32());
+      await prefs.setInt(getProjectKey('color_right'), rightColor.value);
     }
 
     if (showPercentageChart != null) {
       _showPercentageChart = showPercentageChart;
-      await prefs.setBool(getProjectKey('show_percentage_chart'), showPercentageChart);
+      await prefs.setBool(
+        getProjectKey('show_percentage_chart'),
+        showPercentageChart,
+      );
     }
   }
 

@@ -154,7 +154,14 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
                 Positioned(
                   right: 16,
                   bottom: 16, // Oberhalb des Toggle Button Bereichs
-                  child: const EditEntriesFloatingButton(),
+                  child: EditEntriesFloatingButton(
+                    onDataChanged: () {
+                      // Daten in ChartContent aktualisieren
+                      setState(() {
+                        _refreshKey++;
+                      });
+                    },
+                  ),
                 ),
               ],
             ),

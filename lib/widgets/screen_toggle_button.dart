@@ -56,19 +56,7 @@ class _ScreenToggleButtonState extends State<ScreenToggleButton>
     }
   }
 
-  void _handleHomeTap() {
-    if (_isProcessing) return;
-    _isProcessing = true;
-    widget.onToggle();
-    // Reset processing flag after a short delay
-    Future.delayed(const Duration(milliseconds: 300), () {
-      if (mounted) {
-        _isProcessing = false;
-      }
-    });
-  }
-
-  void _handleChartTap() {
+  void _handleTap() {
     if (_isProcessing) return;
     _isProcessing = true;
     widget.onToggle();
@@ -136,7 +124,7 @@ class _ScreenToggleButtonState extends State<ScreenToggleButton>
                       color: Colors.transparent,
                       child: InkWell(
                         onTap: widget.isChartScreen && !_isProcessing
-                            ? _handleHomeTap
+                            ? _handleTap
                             : null,
                         borderRadius: BorderRadius.circular(25),
                         child: Container(
@@ -173,7 +161,7 @@ class _ScreenToggleButtonState extends State<ScreenToggleButton>
                       color: Colors.transparent,
                       child: InkWell(
                         onTap: !widget.isChartScreen && !_isProcessing
-                            ? _handleChartTap
+                            ? _handleTap
                             : null,
                         borderRadius: BorderRadius.circular(25),
                         child: Container(
